@@ -16,8 +16,35 @@ const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const AccountPage = lazy(() => import('./pages/AccountPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 const OrderConfirmationPage = lazy(() => import('./pages/OrderConfirmationPage'));
+const PaymentVerifyPage = lazy(() => import('./pages/PaymentVerifyPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 export default function App() {
-  return <BrowserRouter><AuthProvider><CartProvider><Suspense fallback={<main className="page-shell"><LoadingState /></main>}><Routes><Route element={<Layout />}><Route index element={<HomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="product/:slug" element={<ProductPage />} /><Route path="cart" element={<CartPage />} /><Route path="login" element={<AuthPage />} /><Route path="wishlist" element={<ProtectedRoute><WishlistPage /></ProtectedRoute>} /><Route path="checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} /><Route path="order-confirmation/:id" element={<ProtectedRoute><OrderConfirmationPage /></ProtectedRoute>} /><Route path="account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} /><Route path="admin" element={<AdminRoute><AdminPage /></AdminRoute>} /><Route path="*" element={<NotFoundPage />} /></Route></Routes></Suspense></CartProvider></AuthProvider></BrowserRouter>;
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <CartProvider>
+          <Suspense fallback={<main className="page-shell"><LoadingState /></main>}>
+            <Routes>
+              <Route element={<Layout />}>
+                <Route index element={<HomePage />} />
+                <Route path="shop" element={<ShopPage />} />
+                <Route path="product/:slug" element={<ProductPage />} />
+                <Route path="cart" element={<CartPage />} />
+                <Route path="login" element={<AuthPage />} />
+                <Route path="wishlist" element={<ProtectedRoute><WishlistPage /></ProtectedRoute>} />
+                <Route path="checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
+                <Route path="order-confirmation/:id" element={<ProtectedRoute><OrderConfirmationPage /></ProtectedRoute>} />
+                {/* Payment verification page — Cashfree redirects here after UPI payment */}
+                <Route path="payment-verify/:orderId" element={<ProtectedRoute><PaymentVerifyPage /></ProtectedRoute>} />
+                <Route path="account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
+                <Route path="admin" element={<AdminRoute><AdminPage /></AdminRoute>} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+            </Routes>
+          </Suspense>
+        </CartProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  );
 }

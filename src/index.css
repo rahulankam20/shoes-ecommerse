@@ -401,3 +401,50 @@ td select { padding: .4rem; border: 1px solid var(--line); background: white; }
   .inline-admin-form { flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .product-media img, .brand-card img, .quick-add, .button { transition: none; } }
+
+/* ─── UPI Checkout Notice ──────────────────────────────────────────────────── */
+.upi-notice { display: flex; align-items: flex-start; gap: .85rem; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 1rem 1.1rem; margin-bottom: 1.75rem; }
+.upi-notice svg { width: 20px; flex-shrink: 0; color: #16a34a; margin-top: 1px; }
+.upi-notice strong { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #15803d; margin-bottom: .2rem; }
+.upi-notice span { font-size: 11px; color: #374151; line-height: 1.55; }
+.checkout-security-note { display: flex; align-items: center; gap: .4rem; font-size: 10px; color: var(--muted); margin-top: .75rem; }
+.checkout-security-note svg { opacity: .6; }
+
+/* ─── Payment Verify Page ──────────────────────────────────────────────────── */
+.payment-verify-page { display: grid; place-items: center; min-height: 70vh; text-align: center; }
+.verify-content { max-width: 520px; padding: 4rem 1.5rem; }
+.verify-content .eyebrow { margin-bottom: 1rem; display: block; }
+.verify-content h1 { font-size: clamp(3rem, 7vw, 5.5rem); line-height: .85; letter-spacing: -.07em; font-weight: 950; margin: 0 0 1.5rem; text-transform: uppercase; }
+.verify-sub { color: var(--muted); font-size: .95rem; line-height: 1.65; margin: 0 0 2.5rem; }
+.verify-sub small { display: block; margin-top: .5rem; font-size: 11px; }
+.verify-sub strong { color: var(--ink); }
+.verify-actions { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.verify-note { font-size: 11px; color: var(--muted); max-width: 380px; margin: 0 auto; line-height: 1.6; }
+
+/* Spinner */
+.verify-spinner-wrap { position: relative; width: 80px; height: 80px; margin: 0 auto 2rem; }
+.verify-spinner, .verify-spinner-inner { position: absolute; inset: 0; border-radius: 50%; }
+.verify-spinner { border: 3px solid var(--line); border-top-color: var(--accent); animation: spin 1s linear infinite; }
+.verify-spinner-inner { border: 3px solid transparent; border-top-color: rgba(255,77,35,.25); animation: spin 1.6s linear infinite reverse; transform: scale(.72); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .verify-spinner, .verify-spinner-inner { animation: none; border-color: var(--accent); } }
+
+/* Progress bar */
+.verify-progress { height: 2px; background: var(--line); margin-top: 2.5rem; }
+.verify-progress-bar { height: 100%; background: var(--accent); transition: width .4s ease; }
+
+/* Status icon */
+.verify-icon-wrap { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 2rem; }
+.verify-icon-wrap.pending { background: #fef3c7; color: #b45309; }
+.verify-icon-wrap.failed { background: #fee2e2; color: #c53030; }
+.verify-icon-wrap.cancelled { background: #f3f4f6; color: #6b7280; }
+
+/* ─── Admin: payment state badge ───────────────────────────────────────────── */
+.payment-state-badge { font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: .3rem .55rem; border: 1px solid; border-radius: 2px; white-space: nowrap; }
+.panel-heading-actions { display: flex; align-items: center; gap: .75rem; }
+.reconcile-result { display: flex; align-items: center; gap: .6rem; font-size: 11px; color: var(--muted); background: #f9fafb; border: 1px solid var(--line); padding: .7rem 1rem; margin-bottom: 1rem; }
+.reconcile-result svg { flex-shrink: 0; }
+
+/* ─── Order confirmation security badge ────────────────────────────────────── */
+.confirmation-security { display: flex; align-items: center; justify-content: center; gap: .4rem; font-size: 10px; color: var(--muted); margin: .5rem 0 1.5rem; }
+

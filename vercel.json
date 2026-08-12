@@ -1,4 +1,19 @@
 {
+  "functions": {
+    "api/payments/cashfree/webhook.js": {
+      "memory": 256,
+      "maxDuration": 15
+    },
+    "api/payments/create-order.js": {
+      "maxDuration": 20
+    },
+    "api/payments/status.js": {
+      "maxDuration": 10
+    },
+    "api/payments/reconcile.js": {
+      "maxDuration": 30
+    }
+  },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/(.*)", "destination": "/index.html" }

@@ -34,7 +34,7 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       const adminView = req.query.admin === 'true' && await isAdmin(user);
-      let query = supabase.from('orders').select('*').order('created_at', { ascending: false });
+      let query = supabase.from('orders').select('*, payment_state, cashfree_order_id').order('created_at', { ascending: false });
       if (!adminView) query = query.eq('user_id', user.id);
       if (req.query.id) query = query.eq('id', Number(req.query.id));
       const { data, error } = await query;

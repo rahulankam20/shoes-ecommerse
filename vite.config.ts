@@ -16,13 +16,27 @@ function apiDevPlugin(): Plugin {
         try {
           const host = req.headers.host || 'localhost:5173';
           const fullUrl = new URL(req.url, `http://${host}`);
-          const routeName = fullUrl.pathname.replace(/^\/api\//, '').split('/')[0];
-          const apiFilePath = path.resolve(process.cwd(), `api/${routeName}.js`);
 
-          if (!fs.existsSync(apiFilePath)) {
+          // ── Resolve nested API file paths ───────────────────────────────
+          // /api/payments/create-order → api/payments/create-order.js
+          // /api/payments/cashfree/webhook → api/payments/cashfree/webhook.js
+          // Falls back to shorter prefix if deeper file not found
+          const pathSegments = fullUrl.pathname.replace(/^\/api\//, '').split('/').filter(Boolean);
+          const apiDir = path.resolve(process.cwd(), 'api');
+          let apiFilePath: string | null = null;
+
+          for (let depth = pathSegments.length; depth >= 1; depth--) {
+            const candidate = path.resolve(apiDir, `${pathSegments.slice(0, depth).join('/')}.js`);
+            if (fs.existsSync(candidate)) {
+              apiFilePath = candidate;
+              break;
+            }
+          }
+
+          if (!apiFilePath) {
             res.statusCode = 404;
             res.setHeader('Content-Type', 'application/json');
-            return res.end(JSON.stringify({ error: `API route /api/${routeName} not found` }));
+            return res.end(JSON.stringify({ error: `API route ${fullUrl.pathname} not found` }));
           }
 
           const query: Record<string, string> = {};
@@ -31,16 +45,27 @@ function apiDevPlugin(): Plugin {
           });
           req.query = query;
 
+          // ── Body handling ────────────────────────────────────────────────
+          // For the webhook route: capture raw body WITHOUT JSON-parsing.
+          // Webhook signature verification requires the exact raw bytes.
+          // For all other routes: parse JSON as before.
+          const isWebhookRoute = fullUrl.pathname === '/api/payments/cashfree/webhook';
+
           if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method || '')) {
             const chunks: Buffer[] = [];
             for await (const chunk of req) {
               chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
             }
-            const bodyStr = Buffer.concat(chunks).toString('utf-8');
-            try {
-              req.body = bodyStr ? JSON.parse(bodyStr) : {};
-            } catch {
-              req.body = {};
+            const rawBuffer = Buffer.concat(chunks);
+            req.rawBody = rawBuffer; // Always store raw bytes (webhook needs this)
+
+            if (!isWebhookRoute) {
+              const bodyStr = rawBuffer.toString('utf-8');
+              try {
+                req.body = bodyStr ? JSON.parse(bodyStr) : {};
+              } catch {
+                req.body = {};
+              }
             }
           }
 
@@ -56,7 +81,9 @@ function apiDevPlugin(): Plugin {
             return res;
           };
 
-          const mod = await server.ssrLoadModule(`./api/${routeName}.js`);
+          // Load module using path relative to api/ directory
+          const routeRelPath = path.relative(apiDir, apiFilePath).replace(/\\/g, '/');
+          const mod = await server.ssrLoadModule(`./api/${routeRelPath}`);
           const handler = mod.default || mod;
           await handler(req, res);
         } catch (err: any) {
